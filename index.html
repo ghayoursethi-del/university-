@@ -1,0 +1,1895 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern University Portal</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .login-gradient {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sidebar {
+      transition: all 0.3s ease;
+    }
+
+    .card-hover {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-in-left {
+      animation: slideInLeft 0.4s ease-out;
+    }
+
+    @keyframes slideInLeft {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
+    }
+
+    .progress-bar {
+      transition: width 0.6s ease;
+    }
+
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .chatbot-window {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ef4444;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+    }
+
+    .scroll-smooth {
+      scroll-behavior: smooth;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar-mobile {
+        transform: translateX(-100%);
+      }
+      .sidebar-mobile.active {
+        transform: translateX(0);
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body>
+  <div id="app" class="w-full h-full relative"><!-- Login Page -->
+   <div id="login-page" class="w-full h-full login-gradient flex items-center justify-center px-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-10 w-full max-w-md fade-in">
+     <div class="text-center mb-6 sm:mb-8">
+      <div class="text-5xl sm:text-6xl mb-3">
+       🎓
+      </div>
+      <h1 id="login-university-name" class="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3" style="color: #667eea;">Modern University</h1>
+      <p id="login-tagline" class="text-gray-600 text-base sm:text-lg">Student Portal</p>
+     </div>
+     <form id="login-form" class="space-y-4 sm:space-y-6">
+      <div><label for="username" class="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">Username</label> <input type="text" id="username" class="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border-2 border-gray-300 focus:border-purple-500 focus:outline-none transition-all" required>
+      </div>
+      <div><label for="password" class="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">Password</label> <input type="password" id="password" class="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border-2 border-gray-300 focus:border-purple-500 focus:outline-none transition-all" required>
+      </div>
+      <div id="error-container" class="hidden">
+       <p id="error-message" class="text-sm font-medium text-red-700 bg-red-100 p-2 sm:p-3 rounded-lg text-center"></p>
+      </div><button type="submit" id="login-button" class="w-full py-2 sm:py-3 rounded-lg font-semibold text-base sm:text-lg text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 login-gradient"> Sign In </button>
+     </form>
+     <div class="mt-4 text-center"><a href="#" class="text-sm text-purple-600 hover:underline">Forgot Password?</a> <span class="mx-2">|</span> <a href="#" class="text-sm text-purple-600 hover:underline">Apply for Admission</a>
+     </div>
+     <div class="mt-6 sm:mt-8 text-center">
+      <p class="text-xs sm:text-sm text-gray-500">Powered by <span class="font-semibold text-purple-600">University Tech</span></p>
+     </div>
+    </div>
+   </div><!-- Main Dashboard -->
+   <div id="dashboard" class="hidden w-full h-full flex"><!-- Sidebar -->
+    <aside id="sidebar" class="sidebar sidebar-mobile bg-gray-900 text-white w-64 h-full overflow-y-auto fixed md:relative z-50">
+     <div class="p-6 border-b border-gray-700">
+      <div class="flex items-center space-x-3">
+       <div class="text-3xl">
+        🎓
+       </div>
+       <div>
+        <h2 id="sidebar-university-name" class="text-lg font-bold">Modern University</h2>
+        <p class="text-xs text-gray-400">Student Portal</p>
+       </div>
+      </div>
+     </div>
+     <nav class="p-4"><a href="#" data-section="home" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2 bg-gray-800"> <span class="text-xl">🏠</span> <span>Dashboard</span> </a> <a href="#" data-section="courses" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">📚</span> <span>My Courses</span> </a> <a href="#" data-section="lms" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">💻</span> <span>LMS Learning</span> </a> <a href="#" data-section="library" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">📖</span> <span>Digital Library</span> </a> <a href="#" data-section="assignments" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">📝</span> <span>Assignments</span> </a> <a href="#" data-section="faculty" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">👨‍🏫</span> <span>Faculty Directory</span> </a> <a href="#" data-section="placements" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">💼</span> <span>Placements &amp; Career</span> </a> <a href="#" data-section="research" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">🔬</span> <span>Research Hub</span> </a> <a href="#" data-section="events" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">📅</span> <span>Events Calendar</span> </a> <a href="#" data-section="fees" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">💳</span> <span>Fee Payment</span> </a> <a href="#" data-section="hostel" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">🏢</span> <span>Hostel Services</span> </a> <a href="#" data-section="transport" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">🚌</span> <span>Transport</span> </a> <a href="#" data-section="alumni" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">🎓</span> <span>Alumni Network</span> </a> <a href="#" data-section="scholarships" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">🏆</span> <span>Scholarships</span> </a> <a href="#" data-section="virtual-tour" class="nav-link flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-800 transition-all mb-2"> <span class="text-xl">🌐</span> <span>Virtual Campus Tour</span> </a>
+     </nav>
+     <div class="p-4 border-t border-gray-700"><button id="logout-btn" class="w-full flex items-center justify-center space-x-2 p-3 bg-red-600 hover:bg-red-700 rounded-lg transition-all"> <span class="text-xl">🚪</span> <span>Logout</span> </button>
+     </div>
+    </aside><!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"></div><!-- Main Content -->
+    <main class="flex-1 h-full overflow-y-auto bg-gray-50"><!-- Top Navigation Bar -->
+     <header class="bg-white shadow-sm sticky top-0 z-30">
+      <div class="flex items-center justify-between px-4 sm:px-6 py-4">
+       <div class="flex items-center space-x-4"><button id="toggle-sidebar" class="md:hidden text-gray-600 hover:text-gray-900"> <span class="text-2xl">☰</span> </button>
+        <h1 id="page-title" class="text-xl sm:text-2xl font-bold" style="color: #667eea;">Dashboard</h1>
+       </div>
+       <div class="flex items-center space-x-4"><!-- Language Selector --> <select id="language-selector" class="hidden sm:block px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-purple-500"> <option value="en">English</option> <option value="es">Español</option> <option value="fr">Français</option> <option value="de">Deutsch</option> <option value="hi">हिन्दी</option> </select> <!-- Notifications --> <button id="notifications-btn" class="relative text-gray-600 hover:text-gray-900"> <span class="text-2xl">🔔</span> <span class="notification-badge">3</span> </button> <!-- Profile -->
+        <div class="flex items-center space-x-2">
+         <div class="hidden sm:block text-right">
+          <p id="user-name" class="text-sm font-semibold text-gray-900">Student Name</p>
+          <p id="user-role" class="text-xs text-gray-500">Undergraduate</p>
+         </div>
+         <div class="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-white font-bold">
+          S
+         </div>
+        </div>
+       </div>
+      </div>
+     </header><!-- Content Area -->
+     <div id="content-area" class="p-4 sm:p-6"><!-- Home/Dashboard Section -->
+      <section id="section-home" class="section-content">
+       <div class="mb-6">
+        <h2 id="welcome-heading" class="text-2xl sm:text-3xl font-bold mb-2" style="color: #667eea;">Welcome Back, Student!</h2>
+        <p class="text-gray-600">Here's what's happening with your academic journey today.</p>
+       </div><!-- Quick Stats -->
+       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center justify-between mb-3"><span class="text-3xl">📚</span> <span class="text-xs font-semibold text-green-600 bg-green-100 px-2 py-1 rounded">Active</span>
+         </div>
+         <h3 class="text-2xl font-bold mb-1">6</h3>
+         <p class="text-sm text-gray-600">Enrolled Courses</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center justify-between mb-3"><span class="text-3xl">✅</span> <span class="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded">85%</span>
+         </div>
+         <h3 class="text-2xl font-bold mb-1">17/20</h3>
+         <p class="text-sm text-gray-600">Assignments Done</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center justify-between mb-3"><span class="text-3xl">📊</span> <span class="text-xs font-semibold text-purple-600 bg-purple-100 px-2 py-1 rounded">GPA</span>
+         </div>
+         <h3 class="text-2xl font-bold mb-1">3.7</h3>
+         <p class="text-sm text-gray-600">Current GPA</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center justify-between mb-3"><span class="text-3xl">📅</span> <span class="text-xs font-semibold text-orange-600 bg-orange-100 px-2 py-1 rounded">92%</span>
+         </div>
+         <h3 class="text-2xl font-bold mb-1">92%</h3>
+         <p class="text-sm text-gray-600">Attendance</p>
+        </div>
+       </div><!-- Announcement Banner -->
+       <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl shadow-lg p-6 mb-6 text-white">
+        <div class="flex items-start space-x-4"><span class="text-4xl">📢</span>
+         <div class="flex-1">
+          <h3 class="text-xl font-bold mb-2">Latest Announcement</h3>
+          <p id="announcement-content" class="text-purple-100">Mid-semester exams scheduled for next month. Check your course pages for detailed schedule and study materials.</p><button class="mt-3 text-sm bg-white text-purple-600 px-4 py-2 rounded-lg font-semibold hover:bg-purple-50 transition-all"> View All Announcements </button>
+         </div>
+        </div>
+       </div><!-- Two Column Layout -->
+       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6"><!-- Upcoming Events -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4 flex items-center"><span class="text-2xl mr-2">📅</span> Upcoming Events</h3>
+         <div class="space-y-3">
+          <div class="flex items-start space-x-3 p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all cursor-pointer">
+           <div class="bg-purple-600 text-white rounded-lg p-2 text-center min-w-[50px]">
+            <div class="text-xs font-semibold">
+             MAR
+            </div>
+            <div class="text-xl font-bold">
+             15
+            </div>
+           </div>
+           <div class="flex-1">
+            <h4 class="font-semibold text-sm">Tech Symposium 2024</h4>
+            <p class="text-xs text-gray-600">Main Auditorium • 10:00 AM</p>
+           </div>
+          </div>
+          <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-all cursor-pointer">
+           <div class="bg-blue-600 text-white rounded-lg p-2 text-center min-w-[50px]">
+            <div class="text-xs font-semibold">
+             MAR
+            </div>
+            <div class="text-xl font-bold">
+             18
+            </div>
+           </div>
+           <div class="flex-1">
+            <h4 class="font-semibold text-sm">Career Fair</h4>
+            <p class="text-xs text-gray-600">Sports Complex • 9:00 AM</p>
+           </div>
+          </div>
+          <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-all cursor-pointer">
+           <div class="bg-green-600 text-white rounded-lg p-2 text-center min-w-[50px]">
+            <div class="text-xs font-semibold">
+             MAR
+            </div>
+            <div class="text-xl font-bold">
+             22
+            </div>
+           </div>
+           <div class="flex-1">
+            <h4 class="font-semibold text-sm">Research Presentation Day</h4>
+            <p class="text-xs text-gray-600">Science Block • 2:00 PM</p>
+           </div>
+          </div>
+         </div>
+        </div><!-- Quick Actions -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4 flex items-center"><span class="text-2xl mr-2">⚡</span> Quick Actions</h3>
+         <div class="grid grid-cols-2 gap-3"><button class="flex flex-col items-center justify-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all card-hover"> <span class="text-3xl mb-2">💳</span> <span class="text-sm font-semibold text-center">Pay Fees</span> </button> <button class="flex flex-col items-center justify-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-all card-hover"> <span class="text-3xl mb-2">📖</span> <span class="text-sm font-semibold text-center">Library Access</span> </button> <button class="flex flex-col items-center justify-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-all card-hover"> <span class="text-3xl mb-2">📝</span> <span class="text-sm font-semibold text-center">Submit Assignment</span> </button> <button class="flex flex-col items-center justify-center p-4 bg-orange-50 rounded-lg hover:bg-orange-100 transition-all card-hover"> <span class="text-3xl mb-2">🚌</span> <span class="text-sm font-semibold text-center">Book Transport</span> </button> <button class="flex flex-col items-center justify-center p-4 bg-red-50 rounded-lg hover:bg-red-100 transition-all card-hover"> <span class="text-3xl mb-2">🏢</span> <span class="text-sm font-semibold text-center">Hostel Services</span> </button> <button class="flex flex-col items-center justify-center p-4 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-all card-hover"> <span class="text-3xl mb-2">🤝</span> <span class="text-sm font-semibold text-center">Alumni Connect</span> </button>
+         </div>
+        </div>
+       </div>
+      </section><!-- Courses Section -->
+      <section id="section-courses" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">My Courses</h2>
+       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-32 bg-gradient-to-r from-blue-500 to-blue-700"></div>
+         <div class="p-6">
+          <div class="flex items-center justify-between mb-3"><span class="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded">CS301</span> <span class="text-sm text-gray-500">Fall 2024</span>
+          </div>
+          <h3 class="text-lg font-bold mb-2">Data Structures</h3>
+          <p class="text-sm text-gray-600 mb-4">Prof. Johnson Smith</p>
+          <div class="mb-3">
+           <div class="flex justify-between text-xs text-gray-600 mb-1"><span>Progress</span> <span>75%</span>
+           </div>
+           <div class="w-full bg-gray-200 rounded-full h-2">
+            <div class="progress-bar bg-blue-600 h-2 rounded-full" style="width: 75%"></div>
+           </div>
+          </div><button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-all font-semibold"> Enter Course </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-32 bg-gradient-to-r from-purple-500 to-purple-700"></div>
+         <div class="p-6">
+          <div class="flex items-center justify-between mb-3"><span class="text-xs font-semibold text-purple-600 bg-purple-100 px-2 py-1 rounded">MAT201</span> <span class="text-sm text-gray-500">Fall 2024</span>
+          </div>
+          <h3 class="text-lg font-bold mb-2">Linear Algebra</h3>
+          <p class="text-sm text-gray-600 mb-4">Prof. Maria Garcia</p>
+          <div class="mb-3">
+           <div class="flex justify-between text-xs text-gray-600 mb-1"><span>Progress</span> <span>60%</span>
+           </div>
+           <div class="w-full bg-gray-200 rounded-full h-2">
+            <div class="progress-bar bg-purple-600 h-2 rounded-full" style="width: 60%"></div>
+           </div>
+          </div><button class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-all font-semibold"> Enter Course </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-32 bg-gradient-to-r from-green-500 to-green-700"></div>
+         <div class="p-6">
+          <div class="flex items-center justify-between mb-3"><span class="text-xs font-semibold text-green-600 bg-green-100 px-2 py-1 rounded">PHY101</span> <span class="text-sm text-gray-500">Fall 2024</span>
+          </div>
+          <h3 class="text-lg font-bold mb-2">Quantum Physics</h3>
+          <p class="text-sm text-gray-600 mb-4">Dr. Alan Chen</p>
+          <div class="mb-3">
+           <div class="flex justify-between text-xs text-gray-600 mb-1"><span>Progress</span> <span>85%</span>
+           </div>
+           <div class="w-full bg-gray-200 rounded-full h-2">
+            <div class="progress-bar bg-green-600 h-2 rounded-full" style="width: 85%"></div>
+           </div>
+          </div><button class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-all font-semibold"> Enter Course </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-32 bg-gradient-to-r from-orange-500 to-orange-700"></div>
+         <div class="p-6">
+          <div class="flex items-center justify-between mb-3"><span class="text-xs font-semibold text-orange-600 bg-orange-100 px-2 py-1 rounded">ENG202</span> <span class="text-sm text-gray-500">Fall 2024</span>
+          </div>
+          <h3 class="text-lg font-bold mb-2">Technical Writing</h3>
+          <p class="text-sm text-gray-600 mb-4">Prof. Sarah Williams</p>
+          <div class="mb-3">
+           <div class="flex justify-between text-xs text-gray-600 mb-1"><span>Progress</span> <span>90%</span>
+           </div>
+           <div class="w-full bg-gray-200 rounded-full h-2">
+            <div class="progress-bar bg-orange-600 h-2 rounded-full" style="width: 90%"></div>
+           </div>
+          </div><button class="w-full bg-orange-600 text-white py-2 rounded-lg hover:bg-orange-700 transition-all font-semibold"> Enter Course </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-32 bg-gradient-to-r from-red-500 to-red-700"></div>
+         <div class="p-6">
+          <div class="flex items-center justify-between mb-3"><span class="text-xs font-semibold text-red-600 bg-red-100 px-2 py-1 rounded">BUS301</span> <span class="text-sm text-gray-500">Fall 2024</span>
+          </div>
+          <h3 class="text-lg font-bold mb-2">Business Ethics</h3>
+          <p class="text-sm text-gray-600 mb-4">Dr. Robert Brown</p>
+          <div class="mb-3">
+           <div class="flex justify-between text-xs text-gray-600 mb-1"><span>Progress</span> <span>55%</span>
+           </div>
+           <div class="w-full bg-gray-200 rounded-full h-2">
+            <div class="progress-bar bg-red-600 h-2 rounded-full" style="width: 55%"></div>
+           </div>
+          </div><button class="w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition-all font-semibold"> Enter Course </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-32 bg-gradient-to-r from-indigo-500 to-indigo-700"></div>
+         <div class="p-6">
+          <div class="flex items-center justify-between mb-3"><span class="text-xs font-semibold text-indigo-600 bg-indigo-100 px-2 py-1 rounded">CS401</span> <span class="text-sm text-gray-500">Fall 2024</span>
+          </div>
+          <h3 class="text-lg font-bold mb-2">Machine Learning</h3>
+          <p class="text-sm text-gray-600 mb-4">Prof. Emily Davis</p>
+          <div class="mb-3">
+           <div class="flex justify-between text-xs text-gray-600 mb-1"><span>Progress</span> <span>70%</span>
+           </div>
+           <div class="w-full bg-gray-200 rounded-full h-2">
+            <div class="progress-bar bg-indigo-600 h-2 rounded-full" style="width: 70%"></div>
+           </div>
+          </div><button class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-all font-semibold"> Enter Course </button>
+         </div>
+        </div>
+       </div>
+      </section><!-- LMS Section -->
+      <section id="section-lms" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Learning Management System</h2>
+       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <div class="text-4xl mb-3">
+          🎥
+         </div>
+         <h3 class="text-lg font-bold mb-2">Video Lectures</h3>
+         <p class="text-sm text-gray-600 mb-4">Access recorded lectures and tutorials</p><button class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-all"> Browse Videos </button>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <div class="text-4xl mb-3">
+          📄
+         </div>
+         <h3 class="text-lg font-bold mb-2">Course Materials</h3>
+         <p class="text-sm text-gray-600 mb-4">Download notes, slides, and resources</p><button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-all"> View Materials </button>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <div class="text-4xl mb-3">
+          💬
+         </div>
+         <h3 class="text-lg font-bold mb-2">Discussion Forums</h3>
+         <p class="text-sm text-gray-600 mb-4">Engage with peers and instructors</p><button class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-all"> Join Discussions </button>
+        </div>
+       </div>
+       <div class="bg-white rounded-xl shadow-md p-6">
+        <h3 class="text-xl font-bold mb-4">Recent Learning Activity</h3>
+        <div class="space-y-3">
+         <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+          <div class="flex items-center space-x-4">
+           <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center text-white text-xl">
+            📚
+           </div>
+           <div>
+            <h4 class="font-semibold">Completed: Data Structures Module 5</h4>
+            <p class="text-sm text-gray-600">2 hours ago</p>
+           </div>
+          </div><span class="text-green-600 font-semibold">✓ Done</span>
+         </div>
+         <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+          <div class="flex items-center space-x-4">
+           <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center text-white text-xl">
+            🎥
+           </div>
+           <div>
+            <h4 class="font-semibold">Watched: Linear Algebra Lecture 12</h4>
+            <p class="text-sm text-gray-600">5 hours ago</p>
+           </div>
+          </div><span class="text-green-600 font-semibold">✓ Done</span>
+         </div>
+         <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+          <div class="flex items-center space-x-4">
+           <div class="w-12 h-12 bg-orange-600 rounded-lg flex items-center justify-center text-white text-xl">
+            📝
+           </div>
+           <div>
+            <h4 class="font-semibold">Quiz Submitted: Quantum Physics Quiz 3</h4>
+            <p class="text-sm text-gray-600">1 day ago</p>
+           </div>
+          </div><span class="text-purple-600 font-semibold">Score: 95%</span>
+         </div>
+        </div>
+       </div>
+      </section><!-- Library Section -->
+      <section id="section-library" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Digital Library</h2>
+       <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+        <div class="flex flex-col sm:flex-row gap-4"><input type="text" placeholder="Search books, journals, articles..." class="flex-1 px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"> <button class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-all font-semibold"> 🔍 Search </button>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-lg font-bold mb-4">Quick Access</h3>
+         <div class="space-y-3"><a href="#" class="flex items-center justify-between p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">📚</span> <span class="font-semibold">E-Books</span>
+           </div><span class="text-gray-400">→</span> </a> <a href="#" class="flex items-center justify-between p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">📰</span> <span class="font-semibold">Journals</span>
+           </div><span class="text-gray-400">→</span> </a> <a href="#" class="flex items-center justify-between p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">📖</span> <span class="font-semibold">Research Papers</span>
+           </div><span class="text-gray-400">→</span> </a> <a href="#" class="flex items-center justify-between p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">🎓</span> <span class="font-semibold">Thesis Collection</span>
+           </div><span class="text-gray-400">→</span> </a>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-lg font-bold mb-4">My Borrowed Books</h3>
+         <div class="space-y-3">
+          <div class="p-3 border-2 border-gray-200 rounded-lg">
+           <h4 class="font-semibold text-sm mb-1">Introduction to Algorithms</h4>
+           <p class="text-xs text-gray-600 mb-2">Due: March 20, 2024</p><button class="text-xs bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700"> Renew </button>
+          </div>
+          <div class="p-3 border-2 border-gray-200 rounded-lg">
+           <h4 class="font-semibold text-sm mb-1">Quantum Mechanics Basics</h4>
+           <p class="text-xs text-gray-600 mb-2">Due: March 25, 2024</p><button class="text-xs bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700"> Renew </button>
+          </div>
+         </div>
+        </div>
+       </div>
+       <div class="bg-white rounded-xl shadow-md p-6">
+        <h3 class="text-lg font-bold mb-4">Popular Resources</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+         <div class="border-2 border-gray-200 rounded-lg p-4 hover:border-purple-500 transition-all cursor-pointer">
+          <div class="text-4xl mb-2">
+           📕
+          </div>
+          <h4 class="font-semibold text-sm mb-1">Computer Science Handbook</h4>
+          <p class="text-xs text-gray-600">Available</p>
+         </div>
+         <div class="border-2 border-gray-200 rounded-lg p-4 hover:border-purple-500 transition-all cursor-pointer">
+          <div class="text-4xl mb-2">
+           📗
+          </div>
+          <h4 class="font-semibold text-sm mb-1">Physics Encyclopedia</h4>
+          <p class="text-xs text-gray-600">Available</p>
+         </div>
+         <div class="border-2 border-gray-200 rounded-lg p-4 hover:border-purple-500 transition-all cursor-pointer">
+          <div class="text-4xl mb-2">
+           📘
+          </div>
+          <h4 class="font-semibold text-sm mb-1">Mathematical Methods</h4>
+          <p class="text-xs text-gray-600">2 copies left</p>
+         </div>
+        </div>
+       </div>
+      </section><!-- Assignments Section -->
+      <section id="section-assignments" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Assignments</h2>
+       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          🔴
+         </div>
+         <h3 class="text-3xl font-bold mb-1">3</h3>
+         <p class="text-sm text-gray-700 font-semibold">Overdue</p>
+        </div>
+        <div class="bg-orange-50 border-2 border-orange-200 rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          ⏰
+         </div>
+         <h3 class="text-3xl font-bold mb-1">5</h3>
+         <p class="text-sm text-gray-700 font-semibold">Due This Week</p>
+        </div>
+        <div class="bg-green-50 border-2 border-green-200 rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          ✅
+         </div>
+         <h3 class="text-3xl font-bold mb-1">17</h3>
+         <p class="text-sm text-gray-700 font-semibold">Completed</p>
+        </div>
+       </div>
+       <div class="bg-white rounded-xl shadow-md p-6">
+        <h3 class="text-xl font-bold mb-4">Pending Assignments</h3>
+        <div class="space-y-4">
+         <div class="border-l-4 border-red-500 p-4 bg-red-50 rounded-r-lg">
+          <div class="flex items-start justify-between mb-2">
+           <div>
+            <h4 class="font-bold">Data Structures - Project 3</h4>
+            <p class="text-sm text-gray-600">Prof. Johnson Smith</p>
+           </div><span class="text-xs font-semibold text-red-600 bg-red-100 px-2 py-1 rounded">OVERDUE</span>
+          </div>
+          <p class="text-sm text-gray-700 mb-3">Implement a binary search tree with balancing</p>
+          <div class="flex items-center justify-between"><span class="text-xs text-red-600 font-semibold">Due: March 10, 2024</span> <button class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-all text-sm font-semibold"> Submit Now </button>
+          </div>
+         </div>
+         <div class="border-l-4 border-orange-500 p-4 bg-orange-50 rounded-r-lg">
+          <div class="flex items-start justify-between mb-2">
+           <div>
+            <h4 class="font-bold">Linear Algebra - Problem Set 8</h4>
+            <p class="text-sm text-gray-600">Prof. Maria Garcia</p>
+           </div><span class="text-xs font-semibold text-orange-600 bg-orange-100 px-2 py-1 rounded">DUE SOON</span>
+          </div>
+          <p class="text-sm text-gray-700 mb-3">Solve eigenvalue problems and matrix transformations</p>
+          <div class="flex items-center justify-between"><span class="text-xs text-orange-600 font-semibold">Due: March 16, 2024</span> <button class="bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 transition-all text-sm font-semibold"> Start Working </button>
+          </div>
+         </div>
+         <div class="border-l-4 border-blue-500 p-4 bg-blue-50 rounded-r-lg">
+          <div class="flex items-start justify-between mb-2">
+           <div>
+            <h4 class="font-bold">Machine Learning - Research Paper</h4>
+            <p class="text-sm text-gray-600">Prof. Emily Davis</p>
+           </div><span class="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded">UPCOMING</span>
+          </div>
+          <p class="text-sm text-gray-700 mb-3">Write a paper on neural network architectures</p>
+          <div class="flex items-center justify-between"><span class="text-xs text-blue-600 font-semibold">Due: March 25, 2024</span> <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all text-sm font-semibold"> View Details </button>
+          </div>
+         </div>
+        </div>
+       </div>
+      </section><!-- Faculty Directory Section -->
+      <section id="section-faculty" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Faculty Directory</h2>
+       <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+        <div class="flex flex-col sm:flex-row gap-4"><input type="text" placeholder="Search faculty by name or department..." class="flex-1 px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"> <select class="px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"> <option>All Departments</option> <option>Computer Science</option> <option>Mathematics</option> <option>Physics</option> <option>Engineering</option> </select>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center space-x-4 mb-4">
+          <div class="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+           JS
+          </div>
+          <div>
+           <h3 class="font-bold">Dr. Johnson Smith</h3>
+           <p class="text-sm text-gray-600">Professor</p>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm">
+          <p><strong>Department:</strong> Computer Science</p>
+          <p><strong>Email:</strong> j.smith@uni.edu</p>
+          <p><strong>Office:</strong> CS Building, Room 301</p>
+          <p><strong>Hours:</strong> Mon-Wed 2-4 PM</p>
+         </div><button class="w-full mt-4 bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-all"> Schedule Meeting </button>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center space-x-4 mb-4">
+          <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+           MG
+          </div>
+          <div>
+           <h3 class="font-bold">Prof. Maria Garcia</h3>
+           <p class="text-sm text-gray-600">Associate Professor</p>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm">
+          <p><strong>Department:</strong> Mathematics</p>
+          <p><strong>Email:</strong> m.garcia@uni.edu</p>
+          <p><strong>Office:</strong> Math Building, Room 205</p>
+          <p><strong>Hours:</strong> Tue-Thu 1-3 PM</p>
+         </div><button class="w-full mt-4 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-all"> Schedule Meeting </button>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center space-x-4 mb-4">
+          <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+           AC
+          </div>
+          <div>
+           <h3 class="font-bold">Dr. Alan Chen</h3>
+           <p class="text-sm text-gray-600">Professor</p>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm">
+          <p><strong>Department:</strong> Physics</p>
+          <p><strong>Email:</strong> a.chen@uni.edu</p>
+          <p><strong>Office:</strong> Physics Lab, Room 401</p>
+          <p><strong>Hours:</strong> Mon-Fri 3-5 PM</p>
+         </div><button class="w-full mt-4 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-all"> Schedule Meeting </button>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center space-x-4 mb-4">
+          <div class="w-16 h-16 bg-orange-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+           SW
+          </div>
+          <div>
+           <h3 class="font-bold">Prof. Sarah Williams</h3>
+           <p class="text-sm text-gray-600">Assistant Professor</p>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm">
+          <p><strong>Department:</strong> English</p>
+          <p><strong>Email:</strong> s.williams@uni.edu</p>
+          <p><strong>Office:</strong> Humanities, Room 102</p>
+          <p><strong>Hours:</strong> Wed-Fri 10-12 AM</p>
+         </div><button class="w-full mt-4 bg-orange-600 text-white py-2 rounded-lg hover:bg-orange-700 transition-all"> Schedule Meeting </button>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center space-x-4 mb-4">
+          <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+           RB
+          </div>
+          <div>
+           <h3 class="font-bold">Dr. Robert Brown</h3>
+           <p class="text-sm text-gray-600">Professor</p>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm">
+          <p><strong>Department:</strong> Business</p>
+          <p><strong>Email:</strong> r.brown@uni.edu</p>
+          <p><strong>Office:</strong> Business School, Room 501</p>
+          <p><strong>Hours:</strong> Mon-Thu 2-4 PM</p>
+         </div><button class="w-full mt-4 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition-all"> Schedule Meeting </button>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center space-x-4 mb-4">
+          <div class="w-16 h-16 bg-indigo-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+           ED
+          </div>
+          <div>
+           <h3 class="font-bold">Prof. Emily Davis</h3>
+           <p class="text-sm text-gray-600">Associate Professor</p>
+          </div>
+         </div>
+         <div class="space-y-2 text-sm">
+          <p><strong>Department:</strong> Computer Science</p>
+          <p><strong>Email:</strong> e.davis@uni.edu</p>
+          <p><strong>Office:</strong> CS Building, Room 405</p>
+          <p><strong>Hours:</strong> Tue-Thu 11-1 PM</p>
+         </div><button class="w-full mt-4 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-all"> Schedule Meeting </button>
+        </div>
+       </div>
+      </section><!-- Placements & Career Section -->
+      <section id="section-placements" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Placements &amp; Career Services</h2>
+       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-purple-500 to-purple-700 text-white rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          💼
+         </div>
+         <h3 class="text-2xl font-bold mb-1">250+</h3>
+         <p class="text-sm opacity-90">Companies Recruiting</p>
+        </div>
+        <div class="bg-gradient-to-br from-blue-500 to-blue-700 text-white rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          🎯
+         </div>
+         <h3 class="text-2xl font-bold mb-1">95%</h3>
+         <p class="text-sm opacity-90">Placement Rate</p>
+        </div>
+        <div class="bg-gradient-to-br from-green-500 to-green-700 text-white rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          💰
+         </div>
+         <h3 class="text-2xl font-bold mb-1">$85K</h3>
+         <p class="text-sm opacity-90">Average Package</p>
+        </div>
+        <div class="bg-gradient-to-br from-orange-500 to-orange-700 text-white rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          🏆
+         </div>
+         <h3 class="text-2xl font-bold mb-1">$150K</h3>
+         <p class="text-sm opacity-90">Highest Package</p>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Upcoming Recruitment Drives</h3>
+         <div class="space-y-3">
+          <div class="p-4 border-2 border-purple-200 rounded-lg hover:border-purple-500 transition-all cursor-pointer">
+           <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold">Google - Software Engineer</h4><span class="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded font-semibold">Open</span>
+           </div>
+           <p class="text-sm text-gray-600 mb-2">Date: March 20, 2024 | CTC: $120K</p><button class="text-sm bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700"> Apply Now </button>
+          </div>
+          <div class="p-4 border-2 border-blue-200 rounded-lg hover:border-blue-500 transition-all cursor-pointer">
+           <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold">Microsoft - Data Analyst</h4><span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded font-semibold">Open</span>
+           </div>
+           <p class="text-sm text-gray-600 mb-2">Date: March 22, 2024 | CTC: $95K</p><button class="text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"> Apply Now </button>
+          </div>
+          <div class="p-4 border-2 border-green-200 rounded-lg hover:border-green-500 transition-all cursor-pointer">
+           <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold">Amazon - Cloud Engineer</h4><span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded font-semibold">Open</span>
+           </div>
+           <p class="text-sm text-gray-600 mb-2">Date: March 25, 2024 | CTC: $110K</p><button class="text-sm bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"> Apply Now </button>
+          </div>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Career Resources</h3>
+         <div class="space-y-3"><a href="#" class="flex items-center justify-between p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">📄</span> <span class="font-semibold">Resume Builder</span>
+           </div><span class="text-gray-400">→</span> </a> <a href="#" class="flex items-center justify-between p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">🎤</span> <span class="font-semibold">Interview Preparation</span>
+           </div><span class="text-gray-400">→</span> </a> <a href="#" class="flex items-center justify-between p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">💡</span> <span class="font-semibold">Career Counseling</span>
+           </div><span class="text-gray-400">→</span> </a> <a href="#" class="flex items-center justify-between p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">📊</span> <span class="font-semibold">Skill Assessment</span>
+           </div><span class="text-gray-400">→</span> </a> <a href="#" class="flex items-center justify-between p-3 bg-red-50 rounded-lg hover:bg-red-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">🤝</span> <span class="font-semibold">Networking Events</span>
+           </div><span class="text-gray-400">→</span> </a>
+         </div>
+        </div>
+       </div>
+      </section><!-- Research Hub Section -->
+      <section id="section-research" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Research &amp; Innovation Hub</h2>
+       <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           🔬
+          </div>
+          <h3 class="text-3xl font-bold mb-1" style="color: #667eea;">45+</h3>
+          <p class="text-sm text-gray-600">Active Research Projects</p>
+         </div>
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           📄
+          </div>
+          <h3 class="text-3xl font-bold mb-1" style="color: #667eea;">320+</h3>
+          <p class="text-sm text-gray-600">Published Papers</p>
+         </div>
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           💡
+          </div>
+          <h3 class="text-3xl font-bold mb-1" style="color: #667eea;">28</h3>
+          <p class="text-sm text-gray-600">Patents Filed</p>
+         </div>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Featured Research Areas</h3>
+         <div class="space-y-3">
+          <div class="p-4 bg-purple-50 rounded-lg">
+           <h4 class="font-bold mb-1">Artificial Intelligence &amp; Machine Learning</h4>
+           <p class="text-sm text-gray-600">12 ongoing projects</p>
+          </div>
+          <div class="p-4 bg-blue-50 rounded-lg">
+           <h4 class="font-bold mb-1">Quantum Computing</h4>
+           <p class="text-sm text-gray-600">8 ongoing projects</p>
+          </div>
+          <div class="p-4 bg-green-50 rounded-lg">
+           <h4 class="font-bold mb-1">Renewable Energy Systems</h4>
+           <p class="text-sm text-gray-600">10 ongoing projects</p>
+          </div>
+          <div class="p-4 bg-orange-50 rounded-lg">
+           <h4 class="font-bold mb-1">Biotechnology &amp; Healthcare</h4>
+           <p class="text-sm text-gray-600">15 ongoing projects</p>
+          </div>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Research Opportunities</h3>
+         <div class="space-y-3">
+          <div class="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 transition-all cursor-pointer">
+           <h4 class="font-bold mb-2">Summer Research Internship</h4>
+           <p class="text-sm text-gray-600 mb-3">Join cutting-edge research projects with stipend</p><button class="text-sm bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700"> Apply Now </button>
+          </div>
+          <div class="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 transition-all cursor-pointer">
+           <h4 class="font-bold mb-2">Research Grant Program</h4>
+           <p class="text-sm text-gray-600 mb-3">Funding available for innovative ideas</p><button class="text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"> Learn More </button>
+          </div>
+          <div class="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 transition-all cursor-pointer">
+           <h4 class="font-bold mb-2">Collaborate with Faculty</h4>
+           <p class="text-sm text-gray-600 mb-3">Work alongside experienced researchers</p><button class="text-sm bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"> Find Projects </button>
+          </div>
+         </div>
+        </div>
+       </div>
+      </section><!-- Events Calendar Section -->
+      <section id="section-events" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Events Calendar</h2>
+       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2">
+         <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+          <div class="flex items-center justify-between mb-6">
+           <h3 class="text-xl font-bold">March 2024</h3>
+           <div class="flex space-x-2"><button class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300">←</button> <button class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300">→</button>
+           </div>
+          </div>
+          <div class="grid grid-cols-7 gap-2 text-center mb-2">
+           <div class="font-semibold text-sm text-gray-600">
+            Sun
+           </div>
+           <div class="font-semibold text-sm text-gray-600">
+            Mon
+           </div>
+           <div class="font-semibold text-sm text-gray-600">
+            Tue
+           </div>
+           <div class="font-semibold text-sm text-gray-600">
+            Wed
+           </div>
+           <div class="font-semibold text-sm text-gray-600">
+            Thu
+           </div>
+           <div class="font-semibold text-sm text-gray-600">
+            Fri
+           </div>
+           <div class="font-semibold text-sm text-gray-600">
+            Sat
+           </div>
+          </div>
+          <div class="grid grid-cols-7 gap-2">
+           <div class="aspect-square p-2 text-sm text-gray-400">
+            26
+           </div>
+           <div class="aspect-square p-2 text-sm text-gray-400">
+            27
+           </div>
+           <div class="aspect-square p-2 text-sm text-gray-400">
+            28
+           </div>
+           <div class="aspect-square p-2 text-sm text-gray-400">
+            29
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            1
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            2
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            3
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            4
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            5
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            6
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            7
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            8
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            9
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            10
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            11
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            12
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            13
+           </div>
+           <div class="aspect-square p-2 text-sm bg-purple-600 text-white rounded-lg font-bold">
+            14
+           </div>
+           <div class="aspect-square p-2 text-sm bg-purple-100 rounded-lg font-semibold">
+            15
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            16
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            17
+           </div>
+           <div class="aspect-square p-2 text-sm bg-blue-100 rounded-lg font-semibold">
+            18
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            19
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            20
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            21
+           </div>
+           <div class="aspect-square p-2 text-sm bg-green-100 rounded-lg font-semibold">
+            22
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            23
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            24
+           </div>
+           <div class="aspect-square p-2 text-sm bg-orange-100 rounded-lg font-semibold">
+            25
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            26
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            27
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            28
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            29
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            30
+           </div>
+           <div class="aspect-square p-2 text-sm">
+            31
+           </div>
+          </div>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Event Categories</h3>
+         <div class="space-y-3"><label class="flex items-center space-x-3 cursor-pointer"> <input type="checkbox" checked class="w-5 h-5 rounded text-purple-600"> <span class="flex-1">Academic Events</span> </label> <label class="flex items-center space-x-3 cursor-pointer"> <input type="checkbox" checked class="w-5 h-5 rounded text-blue-600"> <span class="flex-1">Cultural Programs</span> </label> <label class="flex items-center space-x-3 cursor-pointer"> <input type="checkbox" checked class="w-5 h-5 rounded text-green-600"> <span class="flex-1">Sports Events</span> </label> <label class="flex items-center space-x-3 cursor-pointer"> <input type="checkbox" checked class="w-5 h-5 rounded text-orange-600"> <span class="flex-1">Workshops</span> </label> <label class="flex items-center space-x-3 cursor-pointer"> <input type="checkbox" checked class="w-5 h-5 rounded text-red-600"> <span class="flex-1">Guest Lectures</span> </label>
+         </div><button class="w-full mt-6 bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition-all font-semibold"> + Add to Calendar </button>
+        </div>
+       </div>
+      </section><!-- Fee Payment Section -->
+      <section id="section-fees" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Fee Payment</h2>
+       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <div class="text-3xl mb-3">
+          💰
+         </div>
+         <h3 class="text-lg font-bold mb-2">Total Fees</h3>
+         <p class="text-3xl font-bold" style="color: #667eea;">$12,500</p>
+         <p class="text-sm text-gray-600 mt-1">Academic Year 2024</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <div class="text-3xl mb-3">
+          ✅
+         </div>
+         <h3 class="text-lg font-bold mb-2">Paid Amount</h3>
+         <p class="text-3xl font-bold text-green-600">$8,000</p>
+         <p class="text-sm text-gray-600 mt-1">64% Complete</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <div class="text-3xl mb-3">
+          ⏰
+         </div>
+         <h3 class="text-lg font-bold mb-2">Due Amount</h3>
+         <p class="text-3xl font-bold text-orange-600">$4,500</p>
+         <p class="text-sm text-gray-600 mt-1">Due: April 15, 2024</p>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Payment History</h3>
+         <div class="space-y-3">
+          <div class="flex items-center justify-between p-4 bg-green-50 border-2 border-green-200 rounded-lg">
+           <div>
+            <h4 class="font-bold">Semester 1 Fees</h4>
+            <p class="text-sm text-gray-600">Paid on Jan 15, 2024</p>
+           </div>
+           <div class="text-right">
+            <p class="font-bold text-green-600">$4,000</p><span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Paid</span>
+           </div>
+          </div>
+          <div class="flex items-center justify-between p-4 bg-green-50 border-2 border-green-200 rounded-lg">
+           <div>
+            <h4 class="font-bold">Library Fees</h4>
+            <p class="text-sm text-gray-600">Paid on Feb 1, 2024</p>
+           </div>
+           <div class="text-right">
+            <p class="font-bold text-green-600">$200</p><span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Paid</span>
+           </div>
+          </div>
+          <div class="flex items-center justify-between p-4 bg-green-50 border-2 border-green-200 rounded-lg">
+           <div>
+            <h4 class="font-bold">Lab Fees</h4>
+            <p class="text-sm text-gray-600">Paid on Feb 15, 2024</p>
+           </div>
+           <div class="text-right">
+            <p class="font-bold text-green-600">$800</p><span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Paid</span>
+           </div>
+          </div>
+          <div class="flex items-center justify-between p-4 bg-orange-50 border-2 border-orange-200 rounded-lg">
+           <div>
+            <h4 class="font-bold">Semester 2 Fees</h4>
+            <p class="text-sm text-gray-600">Due: April 15, 2024</p>
+           </div>
+           <div class="text-right">
+            <p class="font-bold text-orange-600">$4,500</p><span class="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded">Pending</span>
+           </div>
+          </div>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Make Payment</h3>
+         <form class="space-y-4">
+          <div><label class="block text-sm font-semibold mb-2">Payment Type</label> <select class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"> <option>Semester Fees</option> <option>Library Fees</option> <option>Lab Fees</option> <option>Hostel Fees</option> <option>Transport Fees</option> <option>Other</option> </select>
+          </div>
+          <div><label class="block text-sm font-semibold mb-2">Amount</label> <input type="number" placeholder="Enter amount" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+          </div>
+          <div><label class="block text-sm font-semibold mb-2">Payment Method</label> <select class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"> <option>Credit Card</option> <option>Debit Card</option> <option>Net Banking</option> <option>UPI</option> <option>Bank Transfer</option> </select>
+          </div>
+          <div class="bg-purple-50 border-2 border-purple-200 rounded-lg p-4">
+           <p class="text-sm text-gray-700"><strong>Note:</strong> This is a demonstration portal. Actual payment processing would be handled securely through a payment gateway in production.</p>
+          </div><button type="button" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition-all font-semibold text-lg"> Proceed to Payment </button>
+         </form>
+        </div>
+       </div>
+      </section><!-- Hostel Services Section -->
+      <section id="section-hostel" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Hostel Services</h2>
+       <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           🏢
+          </div>
+          <h3 class="text-2xl font-bold mb-1">12</h3>
+          <p class="text-sm text-gray-600">Hostel Buildings</p>
+         </div>
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           🛏️
+          </div>
+          <h3 class="text-2xl font-bold mb-1">2500+</h3>
+          <p class="text-sm text-gray-600">Room Capacity</p>
+         </div>
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           🍽️
+          </div>
+          <h3 class="text-2xl font-bold mb-1">3</h3>
+          <p class="text-sm text-gray-600">Mess Facilities</p>
+         </div>
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           📶
+          </div>
+          <h3 class="text-2xl font-bold mb-1">24/7</h3>
+          <p class="text-sm text-gray-600">WiFi &amp; Security</p>
+         </div>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">My Hostel Details</h3>
+         <div class="space-y-3">
+          <div class="p-4 bg-purple-50 rounded-lg">
+           <p class="text-sm text-gray-600 mb-1">Hostel Name</p>
+           <p class="font-bold">Sunrise Hall - Block A</p>
+          </div>
+          <div class="p-4 bg-blue-50 rounded-lg">
+           <p class="text-sm text-gray-600 mb-1">Room Number</p>
+           <p class="font-bold">A-305 (Triple Sharing)</p>
+          </div>
+          <div class="p-4 bg-green-50 rounded-lg">
+           <p class="text-sm text-gray-600 mb-1">Warden</p>
+           <p class="font-bold">Dr. Patricia Martinez</p>
+          </div>
+          <div class="p-4 bg-orange-50 rounded-lg">
+           <p class="text-sm text-gray-600 mb-1">Contact</p>
+           <p class="font-bold">+1 (555) 123-4567</p>
+          </div>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Quick Services</h3>
+         <div class="space-y-3"><button class="w-full flex items-center justify-between p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">🔧</span> <span class="font-semibold">Report Maintenance Issue</span>
+           </div><span class="text-gray-400">→</span> </button> <button class="w-full flex items-center justify-between p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">🍽️</span> <span class="font-semibold">Mess Menu &amp; Timings</span>
+           </div><span class="text-gray-400">→</span> </button> <button class="w-full flex items-center justify-between p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">👥</span> <span class="font-semibold">Request Visitor Pass</span>
+           </div><span class="text-gray-400">→</span> </button> <button class="w-full flex items-center justify-between p-4 bg-orange-50 rounded-lg hover:bg-orange-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">🧺</span> <span class="font-semibold">Laundry Services</span>
+           </div><span class="text-gray-400">→</span> </button> <button class="w-full flex items-center justify-between p-4 bg-red-50 rounded-lg hover:bg-red-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">📋</span> <span class="font-semibold">Leave Application</span>
+           </div><span class="text-gray-400">→</span> </button>
+         </div>
+        </div>
+       </div>
+       <div class="mt-6 bg-white rounded-xl shadow-md p-6">
+        <h3 class="text-xl font-bold mb-4">Hostel Facilities</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+         <div class="text-center p-4 bg-gray-50 rounded-lg">
+          <div class="text-3xl mb-2">
+           📚
+          </div>
+          <p class="text-sm font-semibold">Study Room</p>
+         </div>
+         <div class="text-center p-4 bg-gray-50 rounded-lg">
+          <div class="text-3xl mb-2">
+           🏋️
+          </div>
+          <p class="text-sm font-semibold">Gym</p>
+         </div>
+         <div class="text-center p-4 bg-gray-50 rounded-lg">
+          <div class="text-3xl mb-2">
+           🎮
+          </div>
+          <p class="text-sm font-semibold">Recreation Room</p>
+         </div>
+         <div class="text-center p-4 bg-gray-50 rounded-lg">
+          <div class="text-3xl mb-2">
+           🏥
+          </div>
+          <p class="text-sm font-semibold">Medical Room</p>
+         </div>
+         <div class="text-center p-4 bg-gray-50 rounded-lg">
+          <div class="text-3xl mb-2">
+           ☕
+          </div>
+          <p class="text-sm font-semibold">Cafeteria</p>
+         </div>
+         <div class="text-center p-4 bg-gray-50 rounded-lg">
+          <div class="text-3xl mb-2">
+           🅿️
+          </div>
+          <p class="text-sm font-semibold">Parking</p>
+         </div>
+         <div class="text-center p-4 bg-gray-50 rounded-lg">
+          <div class="text-3xl mb-2">
+           📡
+          </div>
+          <p class="text-sm font-semibold">High-Speed WiFi</p>
+         </div>
+         <div class="text-center p-4 bg-gray-50 rounded-lg">
+          <div class="text-3xl mb-2">
+           🔒
+          </div>
+          <p class="text-sm font-semibold">24/7 Security</p>
+         </div>
+        </div>
+       </div>
+      </section><!-- Transport Section -->
+      <section id="section-transport" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Transport Services</h2>
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-gradient-to-br from-purple-500 to-purple-700 text-white rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          🚌
+         </div>
+         <h3 class="text-2xl font-bold mb-1">25</h3>
+         <p class="text-sm opacity-90">Bus Routes</p>
+        </div>
+        <div class="bg-gradient-to-br from-blue-500 to-blue-700 text-white rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          🗺️
+         </div>
+         <h3 class="text-2xl font-bold mb-1">45+</h3>
+         <p class="text-sm opacity-90">Pickup Points</p>
+        </div>
+        <div class="bg-gradient-to-br from-green-500 to-green-700 text-white rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          👥
+         </div>
+         <h3 class="text-2xl font-bold mb-1">1800+</h3>
+         <p class="text-sm opacity-90">Daily Commuters</p>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">My Transport Details</h3>
+         <div class="space-y-3">
+          <div class="p-4 bg-purple-50 rounded-lg">
+           <p class="text-sm text-gray-600 mb-1">Route Number</p>
+           <p class="font-bold">Route 12 - Downtown Express</p>
+          </div>
+          <div class="p-4 bg-blue-50 rounded-lg">
+           <p class="text-sm text-gray-600 mb-1">Pickup Point</p>
+           <p class="font-bold">Central Station (Stop 5)</p>
+          </div>
+          <div class="p-4 bg-green-50 rounded-lg">
+           <p class="text-sm text-gray-600 mb-1">Morning Pickup</p>
+           <p class="font-bold">7:30 AM</p>
+          </div>
+          <div class="p-4 bg-orange-50 rounded-lg">
+           <p class="text-sm text-gray-600 mb-1">Evening Drop</p>
+           <p class="font-bold">5:45 PM</p>
+          </div>
+          <div class="p-4 bg-red-50 rounded-lg">
+           <p class="text-sm text-gray-600 mb-1">Bus Number</p>
+           <p class="font-bold">UNI-BUS-042</p>
+          </div>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Live Bus Tracking</h3>
+         <div class="bg-gray-100 rounded-lg p-8 mb-4 text-center">
+          <div class="text-6xl mb-4">
+           🚌
+          </div>
+          <p class="text-sm text-gray-600 mb-2">Bus Location</p>
+          <p class="font-bold text-lg mb-2">En route to university</p>
+          <p class="text-sm text-gray-600">Estimated arrival: <strong>8 minutes</strong></p>
+         </div>
+         <div class="space-y-2"><button class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition-all font-semibold"> Track My Bus </button> <button class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-all font-semibold"> View Route Map </button>
+         </div>
+        </div>
+       </div>
+       <div class="mt-6 bg-white rounded-xl shadow-md p-6">
+        <h3 class="text-xl font-bold mb-4">Transport Services</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4"><button class="flex items-center justify-between p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all">
+          <div class="flex items-center space-x-3"><span class="text-2xl">📋</span> <span class="font-semibold">Apply for Transport Pass</span>
+          </div><span class="text-gray-400">→</span> </button> <button class="flex items-center justify-between p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-all">
+          <div class="flex items-center space-x-3"><span class="text-2xl">🔄</span> <span class="font-semibold">Change Route</span>
+          </div><span class="text-gray-400">→</span> </button> <button class="flex items-center justify-between p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-all">
+          <div class="flex items-center space-x-3"><span class="text-2xl">📞</span> <span class="font-semibold">Emergency Contact</span>
+          </div><span class="text-gray-400">→</span> </button> <button class="flex items-center justify-between p-4 bg-orange-50 rounded-lg hover:bg-orange-100 transition-all">
+          <div class="flex items-center space-x-3"><span class="text-2xl">📅</span> <span class="font-semibold">Schedule Change Request</span>
+          </div><span class="text-gray-400">→</span> </button>
+        </div>
+       </div>
+      </section><!-- Alumni Network Section -->
+      <section id="section-alumni" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Alumni Network</h2>
+       <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           🎓
+          </div>
+          <h3 class="text-2xl font-bold mb-1">50K+</h3>
+          <p class="text-sm text-gray-600">Alumni Worldwide</p>
+         </div>
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           🌍
+          </div>
+          <h3 class="text-2xl font-bold mb-1">85+</h3>
+          <p class="text-sm text-gray-600">Countries</p>
+         </div>
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           💼
+          </div>
+          <h3 class="text-2xl font-bold mb-1">500+</h3>
+          <p class="text-sm text-gray-600">Fortune Companies</p>
+         </div>
+         <div class="text-center">
+          <div class="text-4xl mb-2">
+           🏆
+          </div>
+          <h3 class="text-2xl font-bold mb-1">25+</h3>
+          <p class="text-sm text-gray-600">Industry Leaders</p>
+         </div>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center space-x-4 mb-4">
+          <div class="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+           JD
+          </div>
+          <div>
+           <h3 class="font-bold">John Doe</h3>
+           <p class="text-sm text-gray-600">Class of 2015</p>
+          </div>
+         </div>
+         <p class="text-sm mb-3"><strong>CEO, Tech Innovations Inc.</strong></p>
+         <p class="text-sm text-gray-600 mb-4">Silicon Valley, CA</p><button class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-all"> Connect </button>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center space-x-4 mb-4">
+          <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+           SK
+          </div>
+          <div>
+           <h3 class="font-bold">Sarah Kim</h3>
+           <p class="text-sm text-gray-600">Class of 2018</p>
+          </div>
+         </div>
+         <p class="text-sm mb-3"><strong>Senior Researcher, MIT</strong></p>
+         <p class="text-sm text-gray-600 mb-4">Cambridge, MA</p><button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-all"> Connect </button>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+         <div class="flex items-center space-x-4 mb-4">
+          <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+           RP
+          </div>
+          <div>
+           <h3 class="font-bold">Raj Patel</h3>
+           <p class="text-sm text-gray-600">Class of 2012</p>
+          </div>
+         </div>
+         <p class="text-sm mb-3"><strong>VP Engineering, Amazon</strong></p>
+         <p class="text-sm text-gray-600 mb-4">Seattle, WA</p><button class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-all"> Connect </button>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Upcoming Alumni Events</h3>
+         <div class="space-y-3">
+          <div class="p-4 border-2 border-purple-200 rounded-lg hover:border-purple-500 transition-all cursor-pointer">
+           <h4 class="font-bold mb-2">Annual Alumni Meet 2024</h4>
+           <p class="text-sm text-gray-600 mb-2">March 30, 2024 • Main Campus</p><button class="text-sm bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700"> Register </button>
+          </div>
+          <div class="p-4 border-2 border-blue-200 rounded-lg hover:border-blue-500 transition-all cursor-pointer">
+           <h4 class="font-bold mb-2">Career Mentorship Program</h4>
+           <p class="text-sm text-gray-600 mb-2">April 5, 2024 • Virtual</p><button class="text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"> Join </button>
+          </div>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Alumni Resources</h3>
+         <div class="space-y-3"><a href="#" class="flex items-center justify-between p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">👥</span> <span class="font-semibold">Alumni Directory</span>
+           </div><span class="text-gray-400">→</span> </a> <a href="#" class="flex items-center justify-between p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">💡</span> <span class="font-semibold">Mentorship Program</span>
+           </div><span class="text-gray-400">→</span> </a> <a href="#" class="flex items-center justify-between p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">💼</span> <span class="font-semibold">Job Board</span>
+           </div><span class="text-gray-400">→</span> </a> <a href="#" class="flex items-center justify-between p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition-all">
+           <div class="flex items-center space-x-3"><span class="text-2xl">🤝</span> <span class="font-semibold">Networking Events</span>
+           </div><span class="text-gray-400">→</span> </a>
+         </div>
+        </div>
+       </div>
+      </section><!-- Scholarships Section -->
+      <section id="section-scholarships" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Scholarships &amp; Financial Aid</h2>
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-gradient-to-br from-purple-500 to-purple-700 text-white rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          🏆
+         </div>
+         <h3 class="text-2xl font-bold mb-1">50+</h3>
+         <p class="text-sm opacity-90">Scholarship Programs</p>
+        </div>
+        <div class="bg-gradient-to-br from-blue-500 to-blue-700 text-white rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          💰
+         </div>
+         <h3 class="text-2xl font-bold mb-1">$5M+</h3>
+         <p class="text-sm opacity-90">Annual Aid Distributed</p>
+        </div>
+        <div class="bg-gradient-to-br from-green-500 to-green-700 text-white rounded-xl p-6">
+         <div class="text-3xl mb-2">
+          👥
+         </div>
+         <h3 class="text-2xl font-bold mb-1">1200+</h3>
+         <p class="text-sm opacity-90">Students Supported</p>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+         <h3 class="text-xl font-bold mb-4">Available Scholarships</h3>
+         <div class="space-y-3">
+          <div class="p-4 border-2 border-purple-200 rounded-lg hover:border-purple-500 transition-all cursor-pointer">
+           <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold">Merit-Based Scholarship</h4><span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded font-semibold">Eligible</span>
+           </div>
+           <p class="text-sm text-gray-600 mb-2">Up to $10,000 per year for academic excellence</p>
+           <div class="flex items-center justify-between"><span class="text-xs text-gray-500">Deadline: April 30, 2024</span> <button class="text-sm bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700"> Apply Now </button>
+           </div>
+          </div>
+          <div class="p-4 border-2 border-blue-200 rounded-lg hover:border-blue-500 transition-all cursor-pointer">
+           <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold">Need-Based Financial Aid</h4><span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded font-semibold">Eligible</span>
+           </div>
+           <p class="text-sm text-gray-600 mb-2">Financial support based on family income</p>
+           <div class="flex items-center justify-between"><span class="text-xs text-gray-500">Deadline: May 15, 2024</span> <button class="text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"> Apply Now </button>
+           </div>
+          </div>
+          <div class="p-4 border-2 border-green-200 rounded-lg hover:border-green-500 transition-all cursor-pointer">
+           <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold">Sports Excellence Award</h4><span class="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded font-semibold">Check</span>
+           </div>
+           <p class="text-sm text-gray-600 mb-2">Up to $8,000 for outstanding athletes</p>
+           <div class="flex items-center justify-between"><span class="text-xs text-gray-500">Deadline: April 20, 2024</span> <button class="text-sm bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"> View Details </button>
+           </div>
+          </div>
+          <div class="p-4 border-2 border-orange-200 rounded-lg hover:border-orange-500 transition-all cursor-pointer">
+           <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold">Research Grant</h4><span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded font-semibold">Eligible</span>
+           </div>
+           <p class="text-sm text-gray-600 mb-2">Funding for undergraduate research projects</p>
+           <div class="flex items-center justify-between"><span class="text-xs text-gray-500">Deadline: May 1, 2024</span> <button class="text-sm bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700"> Apply Now </button>
+           </div>
+          </div>
+         </div>
+        </div>
+        <div class="space-y-6">
+         <div class="bg-white rounded-xl shadow-md p-6">
+          <h3 class="text-xl font-bold mb-4">My Scholarships</h3>
+          <div class="space-y-3">
+           <div class="p-4 bg-green-50 border-2 border-green-200 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+             <h4 class="font-bold">Dean's List Scholarship</h4><span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded font-semibold">Active</span>
+            </div>
+            <p class="text-sm text-gray-600 mb-1">Amount: $5,000 per semester</p>
+            <p class="text-sm text-gray-600">Valid until: May 2025</p>
+           </div>
+           <div class="p-4 bg-blue-50 border-2 border-blue-200 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+             <h4 class="font-bold">Community Service Award</h4><span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded font-semibold">Active</span>
+            </div>
+            <p class="text-sm text-gray-600 mb-1">Amount: $2,000 per year</p>
+            <p class="text-sm text-gray-600">Valid until: December 2024</p>
+           </div>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl shadow-md p-6">
+          <h3 class="text-xl font-bold mb-4">Application Tips</h3>
+          <div class="space-y-3">
+           <div class="flex items-start space-x-3"><span class="text-xl">✓</span>
+            <p class="text-sm text-gray-700">Submit applications early to increase chances</p>
+           </div>
+           <div class="flex items-start space-x-3"><span class="text-xl">✓</span>
+            <p class="text-sm text-gray-700">Provide complete and accurate information</p>
+           </div>
+           <div class="flex items-start space-x-3"><span class="text-xl">✓</span>
+            <p class="text-sm text-gray-700">Include recommendation letters when required</p>
+           </div>
+           <div class="flex items-start space-x-3"><span class="text-xl">✓</span>
+            <p class="text-sm text-gray-700">Check eligibility criteria carefully</p>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </section><!-- Virtual Campus Tour Section -->
+      <section id="section-virtual-tour" class="section-content hidden">
+       <h2 class="text-2xl font-bold mb-6" style="color: #667eea;">Virtual Campus Tour</h2>
+       <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+        <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg p-8 text-white text-center">
+         <div class="text-6xl mb-4">
+          🌐
+         </div>
+         <h3 class="text-2xl font-bold mb-2">Experience Our Campus Virtually</h3>
+         <p class="mb-6 opacity-90">Explore our beautiful campus from anywhere in the world with 360° interactive views</p><button class="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold hover:bg-purple-50 transition-all text-lg"> Start Virtual Tour </button>
+        </div>
+       </div>
+       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-48 bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center"><span class="text-6xl">🏛️</span>
+         </div>
+         <div class="p-6">
+          <h3 class="text-lg font-bold mb-2">Main Campus</h3>
+          <p class="text-sm text-gray-600 mb-4">Explore our historic main building and central quad</p><button class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-all"> View 360° Tour </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-48 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center"><span class="text-6xl">📚</span>
+         </div>
+         <div class="p-6">
+          <h3 class="text-lg font-bold mb-2">Central Library</h3>
+          <p class="text-sm text-gray-600 mb-4">Tour our state-of-the-art library facilities</p><button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-all"> View 360° Tour </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-48 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center"><span class="text-6xl">🔬</span>
+         </div>
+         <div class="p-6">
+          <h3 class="text-lg font-bold mb-2">Science Labs</h3>
+          <p class="text-sm text-gray-600 mb-4">See our cutting-edge research laboratories</p><button class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-all"> View 360° Tour </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-48 bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center"><span class="text-6xl">🏋️</span>
+         </div>
+         <div class="p-6">
+          <h3 class="text-lg font-bold mb-2">Sports Complex</h3>
+          <p class="text-sm text-gray-600 mb-4">Visit our world-class athletic facilities</p><button class="w-full bg-orange-600 text-white py-2 rounded-lg hover:bg-orange-700 transition-all"> View 360° Tour </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-48 bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center"><span class="text-6xl">🏢</span>
+         </div>
+         <div class="p-6">
+          <h3 class="text-lg font-bold mb-2">Student Hostels</h3>
+          <p class="text-sm text-gray-600 mb-4">Take a look at our comfortable housing</p><button class="w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition-all"> View 360° Tour </button>
+         </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+         <div class="h-48 bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center"><span class="text-6xl">🎭</span>
+         </div>
+         <div class="p-6">
+          <h3 class="text-lg font-bold mb-2">Cultural Center</h3>
+          <p class="text-sm text-gray-600 mb-4">Experience our arts and cultural venues</p><button class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-all"> View 360° Tour </button>
+         </div>
+        </div>
+       </div>
+      </section>
+     </div>
+    </main>
+   </div><!-- AI Chatbot (Fixed Position) -->
+   <div id="chatbot" class="fixed bottom-6 right-6 z-50"><button id="chatbot-toggle" class="w-16 h-16 bg-purple-600 rounded-full shadow-2xl flex items-center justify-center text-white text-2xl hover:bg-purple-700 transition-all pulse"> 💬 </button>
+    <div id="chatbot-window" class="hidden absolute bottom-20 right-0 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl overflow-hidden">
+     <div class="bg-gradient-to-r from-purple-600 to-indigo-600 p-4 text-white">
+      <div class="flex items-center justify-between">
+       <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-2xl">
+         🤖
+        </div>
+        <div>
+         <h3 class="font-bold">AI Assistant</h3>
+         <p class="text-xs opacity-90">Always here to help</p>
+        </div>
+       </div><button id="chatbot-close" class="text-white hover:text-gray-200"> <span class="text-2xl">×</span> </button>
+      </div>
+     </div>
+     <div id="chatbot-messages" class="chatbot-window p-4 space-y-3">
+      <div class="flex items-start space-x-2">
+       <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0">
+        🤖
+       </div>
+       <div class="bg-gray-100 rounded-lg p-3 text-sm max-w-[80%]">
+        Hello! I'm your AI assistant. How can I help you today?
+       </div>
+      </div>
+     </div>
+     <div class="border-t p-4">
+      <form id="chatbot-form" class="flex space-x-2"><input type="text" id="chatbot-input" placeholder="Type your message..." class="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none text-sm"> <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-all"> Send </button>
+      </form>
+     </div>
+    </div>
+   </div><!-- Notifications Panel -->
+   <div id="notifications-panel" class="hidden fixed top-20 right-6 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl z-40 max-h-96 overflow-y-auto">
+    <div class="p-4 border-b">
+     <div class="flex items-center justify-between">
+      <h3 class="text-lg font-bold">Notifications</h3><button id="notifications-close" class="text-gray-500 hover:text-gray-700"> <span class="text-2xl">×</span> </button>
+     </div>
+    </div>
+    <div class="p-4 space-y-3">
+     <div class="p-3 bg-purple-50 border-l-4 border-purple-500 rounded cursor-pointer hover:bg-purple-100 transition-all">
+      <p class="text-sm font-semibold mb-1">New Assignment Posted</p>
+      <p class="text-xs text-gray-600">Data Structures - Project 4 due next week</p>
+      <p class="text-xs text-gray-400 mt-1">2 hours ago</p>
+     </div>
+     <div class="p-3 bg-blue-50 border-l-4 border-blue-500 rounded cursor-pointer hover:bg-blue-100 transition-all">
+      <p class="text-sm font-semibold mb-1">Grade Published</p>
+      <p class="text-xs text-gray-600">Linear Algebra Quiz 3: 95%</p>
+      <p class="text-xs text-gray-400 mt-1">5 hours ago</p>
+     </div>
+     <div class="p-3 bg-green-50 border-l-4 border-green-500 rounded cursor-pointer hover:bg-green-100 transition-all">
+      <p class="text-sm font-semibold mb-1">Event Reminder</p>
+      <p class="text-xs text-gray-600">Tech Symposium tomorrow at 10 AM</p>
+      <p class="text-xs text-gray-400 mt-1">1 day ago</p>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default Config
+    const defaultConfig = {
+      university_name: 'Modern University',
+      portal_tagline: 'Student Portal',
+      welcome_message: 'Welcome Back, Student!',
+      announcement_text: 'Mid-semester exams scheduled for next month. Check your course pages for detailed schedule and study materials.',
+      support_email: 'support@university.edu',
+      helpdesk_phone: '+1 234 567 8900',
+      background_color: '#f9fafb',
+      primary_color: '#667eea',
+      secondary_color: '#764ba2',
+      text_color: '#1f2937',
+      card_color: '#ffffff'
+    };
+
+    // State Management
+    let currentUser = null;
+    let currentSection = 'home';
+    let studentData = [];
+
+    // Data SDK Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        studentData = data;
+        updateDashboardWithData();
+      }
+    };
+
+    // Initialize Data SDK
+    async function initDataSDK() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error('Failed to initialize Data SDK');
+      }
+    }
+
+    // Update Dashboard with Data
+    function updateDashboardWithData() {
+      if (studentData.length > 0 && currentUser) {
+        const userData = studentData.find(s => s.student_id === currentUser);
+        if (userData) {
+          document.getElementById('user-name').textContent = userData.name;
+          // Update other dashboard elements with real data
+        }
+      }
+    }
+
+    // Login Form Handler
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      
+      // Demo login (accept any credentials)
+      if (username && password) {
+        currentUser = username;
+        document.getElementById('login-page').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        
+        // Update user display
+        document.getElementById('user-name').textContent = username;
+        document.querySelector('.w-10.h-10.bg-purple-600').textContent = username.charAt(0).toUpperCase();
+        
+        // Create demo student record if not exists
+        const existingStudent = studentData.find(s => s.student_id === username);
+        if (!existingStudent) {
+          const newStudent = {
+            student_id: username,
+            name: username,
+            email: `${username}@university.edu`,
+            course: 'Computer Science',
+            semester: 'Fall 2024',
+            enrollment_date: new Date().toISOString(),
+            gpa: 3.7,
+            assignments_completed: 17,
+            total_assignments: 20,
+            attendance_percentage: 92,
+            fees_paid: false,
+            hostel_resident: true,
+            transport_opted: true
+          };
+          const createResult = await window.dataSdk.create(newStudent);
+        }
+      } else {
+        document.getElementById('error-container').classList.remove('hidden');
+        document.getElementById('error-message').textContent = 'Please enter both username and password';
+      }
+    });
+
+    // Logout Handler
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      currentUser = null;
+      document.getElementById('dashboard').classList.add('hidden');
+      document.getElementById('login-page').classList.remove('hidden');
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('sidebar').classList.remove('active');
+    });
+
+    // Navigation
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = link.getAttribute('data-section');
+        
+        // Update active nav
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('bg-gray-800'));
+        link.classList.add('bg-gray-800');
+        
+        // Hide all sections
+        document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
+        
+        // Show selected section
+        document.getElementById(`section-${section}`).classList.remove('hidden');
+        
+        // Update page title
+        const titles = {
+          home: 'Dashboard',
+          courses: 'My Courses',
+          lms: 'LMS Learning',
+          library: 'Digital Library',
+          assignments: 'Assignments',
+          faculty: 'Faculty Directory',
+          placements: 'Placements & Career',
+          research: 'Research Hub',
+          events: 'Events Calendar',
+          fees: 'Fee Payment',
+          hostel: 'Hostel Services',
+          transport: 'Transport',
+          alumni: 'Alumni Network',
+          scholarships: 'Scholarships',
+          'virtual-tour': 'Virtual Campus Tour'
+        };
+        document.getElementById('page-title').textContent = titles[section];
+        
+        // Close mobile sidebar
+        document.getElementById('sidebar').classList.remove('active');
+        document.getElementById('sidebar-overlay').classList.add('hidden');
+        
+        currentSection = section;
+      });
+    });
+
+    // Mobile Sidebar Toggle
+    document.getElementById('toggle-sidebar').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('active');
+      document.getElementById('sidebar-overlay').classList.toggle('hidden');
+    });
+
+    document.getElementById('sidebar-overlay').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('sidebar-overlay').classList.add('hidden');
+    });
+
+    // Chatbot
+    document.getElementById('chatbot-toggle').addEventListener('click', () => {
+      document.getElementById('chatbot-window').classList.toggle('hidden');
+    });
+
+    document.getElementById('chatbot-close').addEventListener('click', () => {
+      document.getElementById('chatbot-window').classList.add('hidden');
+    });
+
+    document.getElementById('chatbot-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatbot-input');
+      const message = input.value.trim();
+      
+      if (message) {
+        // Add user message
+        const messagesDiv = document.getElementById('chatbot-messages');
+        const userMsg = document.createElement('div');
+        userMsg.className = 'flex items-start space-x-2 justify-end';
+        userMsg.innerHTML = `
+          <div class="bg-purple-600 text-white rounded-lg p-3 text-sm max-w-[80%]">
+            ${message}
+          </div>
+        `;
+        messagesDiv.appendChild(userMsg);
+        
+        // Simulate AI response
+        setTimeout(() => {
+          const botMsg = document.createElement('div');
+          botMsg.className = 'flex items-start space-x-2';
+          botMsg.innerHTML = `
+            <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0">
+              🤖
+            </div>
+            <div class="bg-gray-100 rounded-lg p-3 text-sm max-w-[80%]">
+              I understand you're asking about "${message}". I can help you with course information, assignments, fees, hostel services, and more. What specific information do you need?
+            </div>
+          `;
+          messagesDiv.appendChild(botMsg);
+          messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }, 1000);
+        
+        input.value = '';
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }
+    });
+
+    // Notifications
+    document.getElementById('notifications-btn').addEventListener('click', () => {
+      document.getElementById('notifications-panel').classList.toggle('hidden');
+    });
+
+    document.getElementById('notifications-close').addEventListener('click', () => {
+      document.getElementById('notifications-panel').classList.add('hidden');
+    });
+
+    // Language Selector
+    document.getElementById('language-selector').addEventListener('change', (e) => {
+      const selectedLang = e.target.value;
+      // In a real app, this would trigger translation
+      console.log('Language changed to:', selectedLang);
+    });
+
+    // Element SDK Implementation
+    async function onConfigChange(config) {
+      // Update branding
+      const uniName = config.university_name || defaultConfig.university_name;
+      const tagline = config.portal_tagline || defaultConfig.portal_tagline;
+      const welcome = config.welcome_message || defaultConfig.welcome_message;
+      const announcement = config.announcement_text || defaultConfig.announcement_text;
+      
+      document.getElementById('login-university-name').textContent = uniName;
+      document.getElementById('login-tagline').textContent = tagline;
+      document.getElementById('sidebar-university-name').textContent = uniName;
+      document.getElementById('welcome-heading').textContent = welcome;
+      document.getElementById('announcement-content').textContent = announcement;
+      
+      // Update colors
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      document.querySelector('main').style.backgroundColor = bgColor;
+      
+      // Update all primary color elements
+      document.querySelectorAll('[style*="color: #667eea"]').forEach(el => {
+        el.style.color = primaryColor;
+      });
+    }
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.card_color || defaultConfig.card_color,
+              set: (value) => {
+                config.card_color = value;
+                window.elementSdk.setConfig({ card_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                config.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['university_name', config.university_name || defaultConfig.university_name],
+          ['portal_tagline', config.portal_tagline || defaultConfig.portal_tagline],
+          ['welcome_message', config.welcome_message || defaultConfig.welcome_message],
+          ['announcement_text', config.announcement_text || defaultConfig.announcement_text],
+          ['support_email', config.support_email || defaultConfig.support_email],
+          ['helpdesk_phone', config.helpdesk_phone || defaultConfig.helpdesk_phone]
+        ])
+      });
+    }
+
+    // Initialize app
+    initDataSDK();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a8977088238e15c',t:'MTc2NDgzMjAyNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
